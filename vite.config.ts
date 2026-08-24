@@ -222,7 +222,11 @@ function brotliPrecompressPlugin(): Plugin {
 function htmlVariantPlugin(activeMeta: VariantMeta, activeVariant: string, isDesktopBuild: boolean): Plugin {
   return {
     name: 'html-variant',
-    transformIndexHtml(html) {
+    transformIndexHtml(html, ctx) {
+      // The Resilience Bridge MVP is a distinct multi-page entry with its own
+      // product metadata. Variant branding only belongs to WorldMonitor's
+      // dashboard/document shells.
+      if (ctx.path.endsWith('/resilience.html')) return html;
       let result = html
         .replace(/<title>.*?<\/title>/, `<title>${activeMeta.title}</title>`)
         .replace(/<meta name="title" content=".*?" \/>/, `<meta name="title" content="${activeMeta.title}" />`)
@@ -1122,6 +1126,7 @@ export default defineConfig(({ mode }) => {
         },
         input: {
           main: resolve(__dirname, 'index.html'),
+          resilience: resolve(__dirname, 'resilience.html'),
           embed: resolve(__dirname, 'embed.html'),
           settings: resolve(__dirname, 'settings.html'),
           liveChannels: resolve(__dirname, 'live-channels.html'),
